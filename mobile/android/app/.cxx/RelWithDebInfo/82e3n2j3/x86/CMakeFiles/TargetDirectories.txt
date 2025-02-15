@@ -1,0 +1,2 @@
+C:/Users/Jhon/Documents/prueba tecnica ImagineApps/task-managment/mobile/android/app/.cxx/RelWithDebInfo/82e3n2j3/x86/CMakeFiles/edit_cache.dir
+C:/Users/Jhon/Documents/prueba tecnica ImagineApps/task-managment/mobile/android/app/.cxx/RelWithDebInfo/82e3n2j3/x86/CMakeFiles/rebuild_cache.dir
