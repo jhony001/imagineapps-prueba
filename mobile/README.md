@@ -37,7 +37,7 @@ flutter test
 flutter build web
 ```
 
-El CI informa los avisos de estilo heredados y bloquea los errores de análisis, las pruebas fallidas y errores de compilación.
+El CI bloquea advertencias e información del analizador, pruebas fallidas y errores de compilación. En Android solo las compilaciones de depuración permiten tráfico HTTP sin cifrar; las compilaciones de release requieren HTTPS/WSS.
 
 ## Nota de seguridad
 

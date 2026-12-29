@@ -28,7 +28,7 @@ class Register extends StatelessWidget {
               ),
             ),
             Container(
-              color: Colors.black.withOpacity(0.4),
+              color: Colors.black.withValues(alpha: 0.4),
             ),
             Positioned(
               top: Get.size.height * 0.2,
@@ -46,9 +46,9 @@ class Register extends StatelessWidget {
                       height: Get.size.height * 0.5,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20.0),
-                        color: Colors.black.withOpacity(0.2),
+                        color: Colors.black.withValues(alpha: 0.2),
                         border:
-                            Border.all(color: Colors.white.withOpacity(0.2)),
+                            Border.all(color: Colors.white.withValues(alpha: 0.2)),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

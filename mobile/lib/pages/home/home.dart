@@ -9,7 +9,6 @@ import 'package:mobile/models/users/users_model.dart';
 import 'package:mobile/services/tasks/tasks_service.dart';
 import 'package:mobile/services/users/users_service.dart';
 import 'package:mobile/socket/socket.dart';
-import 'package:modal_bottom_sheet/modal_bottom_sheet.dart';
 
 class TabController extends GetxController {
   final tabIndex = 0.obs;

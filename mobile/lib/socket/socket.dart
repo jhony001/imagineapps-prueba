@@ -1,16 +1,16 @@
 import 'package:localstorage/localstorage.dart';
 import 'package:mobile/environment/environment.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class SocketService {
   static final SocketService _instance = SocketService._internal();
-  IO.Socket? _socket;
+  io.Socket? _socket;
   String? _token;
 
   factory SocketService() => _instance;
   SocketService._internal();
 
-  IO.Socket getSocket() {
+  io.Socket getSocket() {
     final token = localStorage.getItem('token');
     if (token == null || token.isEmpty) {
       throw StateError('A session is required to connect');
@@ -18,7 +18,7 @@ class SocketService {
     if (_socket == null || _token != token) {
       _socket?.dispose();
       _token = token;
-      _socket = IO.io(socketHost, <String, dynamic>{
+      _socket = io.io(socketHost, <String, dynamic>{
         'transports': ['websocket'],
         'autoConnect': false,
         'forceNew': true,
