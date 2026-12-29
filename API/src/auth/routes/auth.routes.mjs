@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { authController } from "../controllers/auth.controller.mjs";
-import { validate, validateEmail, validatePassword } from "../middlewares/validation.middlewares.mjs";
+import { validate, validateEmail, validatePassword, validateNewPassword } from "../middlewares/validation.middlewares.mjs";
+
+import { asyncHandler } from "../../shared/http-error.mjs";
 
 const router = Router();
 
@@ -39,7 +41,7 @@ const router = Router();
  *       401:
  *         description: Usuario o contraseña incorrectos
  */
-router.post('/login', validateEmail, validatePassword, validate, authController.SignIn);
+router.post('/login', validateEmail, validatePassword, validate, asyncHandler(authController.SignIn));
 
 /**
  * @swagger
@@ -69,6 +71,6 @@ router.post('/login', validateEmail, validatePassword, validate, authController.
  *       400:
  *         description: Error al registrar un nuevo usuario
  */
-router.post('/register', validateEmail, validatePassword, validate, authController.SignUp);
+router.post('/register', validateEmail, validateNewPassword, validate, asyncHandler(authController.SignUp));
 
 export default router;

@@ -1,46 +1,38 @@
-import 'package:get/get.dart';
-import 'package:mobile/controllers/tasks/tasks_controller.dart';
+import 'package:localstorage/localstorage.dart';
 import 'package:mobile/environment/environment.dart';
-import 'package:mobile/models/tasks/tasks_model.dart';
-import 'package:mobile/models/users/users_model.dart';
 import 'package:socket_io_client/socket_io_client.dart' as IO;
 
 class SocketService {
   static final SocketService _instance = SocketService._internal();
-  late IO.Socket socket;
+  IO.Socket? _socket;
+  String? _token;
 
-  factory SocketService() {
-    return _instance;
+  factory SocketService() => _instance;
+  SocketService._internal();
+
+  IO.Socket getSocket() {
+    final token = localStorage.getItem('token');
+    if (token == null || token.isEmpty) {
+      throw StateError('A session is required to connect');
+    }
+    if (_socket == null || _token != token) {
+      _socket?.dispose();
+      _token = token;
+      _socket = IO.io(socketHost, <String, dynamic>{
+        'transports': ['websocket'],
+        'autoConnect': false,
+        'forceNew': true,
+        'auth': {'token': token},
+      });
+    }
+    return _socket!;
   }
 
-  SocketService._internal() {
-    _initConfig();
-  }
-
-  IO.Socket getSocket() => socket;
-
-  void _initConfig() {
-    socket = IO.io(socketHost, <String, dynamic>{
-      'transports': ['websocket'],
-      'autoConnect': false,
-    });
-
-    socket.on('connect', (_) {
-      print('Connected to socket server');
-    });
-
-    socket.on('disconnect', (_) {
-      print('Disconnected from socket server');
-    });
-
-    // Add more event listeners as needed
-  }
-
-  void connect() {
-    socket.connect();
-  }
+  void connect() => getSocket().connect();
 
   void disconnect() {
-    socket.disconnect();
+    _socket?.dispose();
+    _socket = null;
+    _token = null;
   }
 }

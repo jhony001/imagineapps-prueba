@@ -164,10 +164,10 @@ class Login extends StatelessWidget {
       return false;
     }
 
-    if (!GetUtils.isLengthBetween(controller.password.value, 6, 12)) {
+    if (!GetUtils.isLengthBetween(controller.password.value, 6, 72)) {
       Get.snackbar(
         'Error',
-        'Password must be between 6 and 12 characters',
+        'Password must be between 6 and 72 characters',
         colorText: Colors.white,
         duration: const Duration(seconds: 2),
         margin: const EdgeInsets.all(8.0),

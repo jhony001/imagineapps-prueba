@@ -19,20 +19,8 @@ class TabController extends GetxController {
 
 class Home extends StatelessWidget {
   Home({super.key}) {
-    SocketService().connect();
-    SocketService().getSocket().on('connect', (_) {
-      SocketService().getSocket().emit('user-online', {
-        "userId": localStorage.getItem("id"),
-      });
-    });
-
-    SocketService().getSocket().on('disconnect', (_) {
-      SocketService().getSocket().clearListeners();
-      SocketService().getSocket().emit('user-offline', {
-        'userId': localStorage.getItem("id"),
-      });
-    });
     _attachSocketEvents();
+    SocketService().connect();
   }
 
   final String? userEmail = localStorage.getItem('email');
@@ -47,41 +35,17 @@ class Home extends StatelessWidget {
 
   void _attachSocketEvents() {
     final socket = SocketService().getSocket();
-    socket.on('task-updated', (data) {
-      ListTasksController tasksController = Get.find();
-      tasksController.updateTaskView(
-        data['_id'],
-        Task(
-          id: data['_id'],
-          title: data['title'],
-          description: data['description'],
-          status: data['status'],
-          users:
-              (data['users'] as List).map((user) {
-                return User(id: user['_id'], email: user['email']);
-              }).toList(),
-        ),
-      );
-    });
-    socket.on('task-created', (data) {
-      ListTasksController tasksController = Get.find();
-      tasksController.addTask(
-        Task(
-          id: data['_id'],
-          title: data['title'],
-          description: data['description'],
-          status: data['status'],
-          users:
-              (data['users'] as List).map((user) {
-                return User(id: user['_id'], email: user['email']);
-              }).toList(),
-        ),
-      );
-    });
-    socket.on('task-deleted', (data) {
-      ListTasksController tasksController = Get.find();
-      tasksController.removeTask(data['_id']);
-    });
+    // Events invalidate local data; REST always enforces resource authorization.
+    for (final event in [
+      'connect', 'task-created', 'task-updated', 'task-deleted', 'task-status-updated'
+    ]) {
+      socket.off(event);
+      socket.on(event, (_) {
+        if (Get.isRegistered<ListTasksController>()) {
+          Get.find<ListTasksController>().getTasks();
+        }
+      });
+    }
   }
 
   @override
@@ -105,7 +69,7 @@ class Home extends StatelessWidget {
                     radius: 15.0,
                     backgroundColor: Colors.blue[200],
                     child: Text(
-                      userEmail![0].toUpperCase(),
+                      (userEmail?.isNotEmpty ?? false) ? userEmail![0].toUpperCase() : '?',
                       style: GoogleFonts.urbanist(
                         color: Colors.white,
                         fontSize: 20.0,
@@ -123,10 +87,9 @@ class Home extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: () {
-                      SocketService().getSocket().emit('user-offline', {
-                        "userId": localStorage.getItem("id"),
-                      });
                       SocketService().disconnect();
+                      Get.delete<ListTasksController>(force: true);
+                      Get.delete<TabController>(force: true);
                       localStorage.clear();
 
                       Get.offAllNamed('/login');
@@ -541,10 +504,15 @@ void showTaskDetailsBottomSheet(BuildContext context, Task task) {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 MaterialButton(
-                  onPressed: () {
-                    // Delete the task
-                    TasksService().deleteTask(task.id!);
-                    Get.back();
+                  onPressed: () async {
+                    final ok = await TasksService().deleteTask(task.id!);
+                    if (!context.mounted) return;
+                    if (ok) {
+                      Get.find<ListTasksController>().getTasks();
+                      Get.back();
+                    } else {
+                      Get.snackbar('Error', 'Could not delete task.');
+                    }
                   },
                   color: Colors.red,
                   shape: RoundedRectangleBorder(
@@ -565,7 +533,7 @@ void showTaskDetailsBottomSheet(BuildContext context, Task task) {
                   ),
                 ),
                 MaterialButton(
-                  onPressed: () {
+                  onPressed: () async {
                     // Save the changes
                     final updatedTask = Task(
                       title: titleController.text,
@@ -573,8 +541,14 @@ void showTaskDetailsBottomSheet(BuildContext context, Task task) {
                       status: statusController.text,
                       users: task.users,
                     );
-                    TasksService().updateTask(task.id!, updatedTask);
-                    Get.back();
+                    final ok = await TasksService().updateTask(task.id!, updatedTask);
+                    if (!context.mounted) return;
+                    if (ok) {
+                      Get.find<ListTasksController>().getTasks();
+                      Get.back();
+                    } else {
+                      Get.snackbar('Error', 'Could not update task.');
+                    }
                   },
                   color: Colors.blue,
                   shape: RoundedRectangleBorder(
@@ -742,15 +716,21 @@ void showCreateTaskBottomSheet(BuildContext context) {
             ),
             const SizedBox(height: 20),
             MaterialButton(
-              onPressed: () {
+              onPressed: () async {
                 final newTask = Task(
                   title: titleController.text,
                   description: descriptionController.text,
                   status: statusController.text,
                   users: selectedUsers,
                 );
-                TasksService().createTask(newTask);
-                Get.back();
+                final ok = await TasksService().createTask(newTask);
+                if (!context.mounted) return;
+                if (ok) {
+                  Get.find<ListTasksController>().getTasks();
+                  Get.back();
+                } else {
+                  Get.snackbar('Error', 'Could not create task. Check the fields.');
+                }
               },
               color: Colors.blue,
               shape: RoundedRectangleBorder(

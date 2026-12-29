@@ -50,10 +50,20 @@ class ListTasksController extends GetxController {
     super.onInit();
   }
 
+  int _requestId = 0;
+
   Future<void> getTasks() async {
-    final tasks = await TasksService().getTasks();
-    this.tasks.value = tasks;
-    update();
+    final request = ++_requestId;
+    try {
+      final loaded = await TasksService().getTasks();
+      if (isClosed || request != _requestId) return;
+      tasks.value = loaded.map((task) => TaskController(task: task)).toList();
+      update();
+    } catch (_) {
+      if (!isClosed && request == _requestId) {
+        Get.snackbar('Error', 'Could not load tasks. Please try again.');
+      }
+    }
   }
 
   void addTask(Task task) {
@@ -62,11 +72,12 @@ class ListTasksController extends GetxController {
   }
 
   Future<void> updateTask(String taskId, Task updatedTask) async {
-    final success = await TasksService().updateTask(taskId, updatedTask);
+    if (await TasksService().updateTask(taskId, updatedTask)) await getTasks();
   }
 
   void updateTaskView(String taskId, Task updatedTask) {
     final taskIndex = tasks.indexWhere((task) => task.task.value.id == taskId);
+    if (taskIndex == -1) return;
     tasks[taskIndex].updateTask(
       title: updatedTask.title,
       description: updatedTask.description,

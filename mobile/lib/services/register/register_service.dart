@@ -10,7 +10,7 @@ class RegisterService {
         '/auth/register',
         data: {'email': email, 'password': password},
       );
-      if (response.statusCode == 400) {
+      if (response.statusCode == 400 || response.statusCode == 409) {
         Get.snackbar(
           "Ups!",
           "Something went wrong, please try again",
@@ -28,12 +28,11 @@ class RegisterService {
         localStorage.setItem("email", data['email']);
         localStorage.setItem("token", data['token']);
 
-        print(data);
 
         Get.offAllNamed('/home');
       }
     } catch (e) {
-      print(e);
+      Get.snackbar("Error", "Unable to connect to the server.");
     }
   }
 }

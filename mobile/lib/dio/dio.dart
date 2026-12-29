@@ -6,7 +6,7 @@ final Dio dio = Dio(
     baseUrl: apiHost,
     receiveDataWhenStatusError: true,
     validateStatus: (status) {
-      return status! < 500;
+      return status != null && status < 500;
     },
     headers: {'Content-Type': 'application/json'},
   ),

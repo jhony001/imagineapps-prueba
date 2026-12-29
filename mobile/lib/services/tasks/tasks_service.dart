@@ -1,104 +1,48 @@
 import 'package:dio/dio.dart';
 import 'package:localstorage/localstorage.dart';
-import 'package:mobile/controllers/tasks/tasks_controller.dart';
 import 'package:mobile/dio/dio.dart';
 import 'package:mobile/models/tasks/tasks_model.dart';
-import 'package:mobile/models/users/users_model.dart';
 
 class TasksService {
-  Future<List<TaskController>> getTasks() async {
-    try {
-      final response = await dio.get(
-        '/tasks/tasks',
-        options: Options(
-          headers: {'Authorization': localStorage.getItem('token')},
-        ),
-      );
-      final tasks = response.data as List<dynamic>;
-      print(tasks);
-      return tasks
-          .map(
-            (task) => TaskController(
-              task: Task(
-                id: task['_id'],
-                title: task['title'],
-                description: task['description'],
-                status: task['status'],
-                users:
-                    (task['users'] as List)
-                        .map(
-                          (user) => User(id: user['_id'], email: user['email']),
-                        )
-                        .toList(),
-              ),
-            ),
-          )
-          .toList();
-    } catch (e) {
-      print(e);
-      return [];
+  Options get _auth => Options(
+    headers: {'Authorization': 'Bearer ${localStorage.getItem('token') ?? ''}'},
+  );
+
+  Future<List<Task>> getTasks() async {
+    final response = await dio.get('/tasks', options: _auth);
+    if (response.statusCode != 200 || response.data is! List) {
+      throw StateError('Could not load tasks');
     }
+    return (response.data as List)
+        .map((item) => Task.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList();
   }
 
   Future<bool> updateTask(String taskId, Task updatedTask) async {
-    print(updatedTask);
-    print(taskId);
     try {
       final response = await dio.put(
-        '/tasks/tasks/$taskId',
-        data: {
-          'title': updatedTask.title,
-          'description': updatedTask.description,
-          'status': updatedTask.status,
-          'users':
-              updatedTask.users
-                  ?.map((user) => user.id)
-                  .toList(), // only send user ids
-        },
-        options: Options(
-          headers: {'Authorization': localStorage.getItem('token')},
-        ),
+        '/tasks/$taskId', data: updatedTask.toPayload(), options: _auth,
       );
       return response.statusCode == 200;
-    } catch (e) {
-      print(e);
+    } on DioException {
       return false;
     }
   }
 
   Future<bool> createTask(Task task) async {
     try {
-      final response = await dio.post(
-        '/tasks/tasks',
-        data: {
-          'title': task.title,
-          'description': task.description,
-          'status': task.status,
-          'users':
-              task.users?.map((user) => user.id).toList(), // only send user ids
-        },
-        options: Options(
-          headers: {'Authorization': localStorage.getItem('token')},
-        ),
-      );
-      return response.statusCode == 200;
-    } catch (e) {
-      print(e);
+      final response = await dio.post('/tasks', data: task.toPayload(), options: _auth);
+      return response.statusCode == 201;
+    } on DioException {
       return false;
     }
   }
 
   Future<bool> deleteTask(String taskId) async {
     try {
-      final response = await dio.delete(
-        '/tasks/tasks/$taskId',
-        options: Options(
-          headers: {'Authorization': localStorage.getItem('token')},
-        ),
-      );
+      final response = await dio.delete('/tasks/$taskId', options: _auth);
       return response.statusCode == 200;
-    } catch (e) {
-      print(e);
+    } on DioException {
       return false;
     }
   }

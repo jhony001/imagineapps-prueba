@@ -1,16 +1,10 @@
 import express from "express";
 import { tasksController } from "../controllers/tasks.controller.mjs";
-import {
-    authMiddleware,
-    validate,
-    validateAuthHeader,
-    validateDescription,
-    validateStatus,
-    validateTitle,
-    validateUsers
-} from "../middlewares/validation.middlewares.mjs";
+import { authMiddleware } from '../../auth/middlewares/auth.middleware.mjs';
+import { asyncHandler } from '../../shared/http-error.mjs';
 
 const router = express.Router();
+router.use(authMiddleware);
 
 /**
  * @swagger
@@ -47,14 +41,14 @@ const router = express.Router();
  *                 type: array
  *                 items:
  *                   type: string
- *                 description: IDs de los usuarios asignados
+ *                 description: IDs de usuarios asignados; el creador se obtiene del JWT
  *     responses:
  *       201:
  *         description: Tarea creada exitosamente
  *       400:
  *         description: Datos inválidos
  */
-router.post("/tasks", validateAuthHeader, validateTitle, validateDescription, validateStatus, validateUsers, authMiddleware, validate, tasksController.CreateTask);
+router.post("/", asyncHandler(tasksController.CreateTask));
 
 /**
  * @swagger
@@ -70,7 +64,7 @@ router.post("/tasks", validateAuthHeader, validateTitle, validateDescription, va
  *       401:
  *         description: No autorizado
  */
-router.get("/tasks", validateAuthHeader, authMiddleware, validate, tasksController.GetTasks);
+router.get("/", asyncHandler(tasksController.GetTasks));
 
 /**
  * @swagger
@@ -114,7 +108,7 @@ router.get("/tasks", validateAuthHeader, authMiddleware, validate, tasksControll
  *       404:
  *         description: No se encontró la tarea
  */
-router.put("/tasks/:id", validateAuthHeader, validateTitle, validateDescription, validateStatus, validateUsers, authMiddleware, validate, tasksController.UpdateTask);
+router.put("/:id", asyncHandler(tasksController.UpdateTask));
 
 /**
  * @swagger
@@ -137,7 +131,7 @@ router.put("/tasks/:id", validateAuthHeader, validateTitle, validateDescription,
  *       404:
  *         description: Tarea no encontrada
  */
-router.delete("/tasks/:id", validateAuthHeader, authMiddleware, validate, tasksController.DeleteTask);
+router.delete("/:id", asyncHandler(tasksController.DeleteTask));
 
 /**
  * @swagger
@@ -172,6 +166,6 @@ router.delete("/tasks/:id", validateAuthHeader, authMiddleware, validate, tasksC
  *       404:
  *         description: No se encontró la tarea
  */
-router.patch("/tasks/:id/status", validateAuthHeader, authMiddleware, validateStatus, validate, tasksController.UpdateTaskStatus);
+router.patch("/:id/status", asyncHandler(tasksController.UpdateTaskStatus));
 
 export default router;

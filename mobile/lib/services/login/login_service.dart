@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:localstorage/localstorage.dart';
 import 'package:mobile/dio/dio.dart';
-import 'package:mobile/socket/socket.dart';
 
 class LoginService {
   Future<void> login(String email, String password) async {
@@ -11,7 +10,7 @@ class LoginService {
         '/auth/login',
         data: {'email': email, 'password': password},
       );
-      if (response.statusCode == 401) {
+      if (response.statusCode == 401 || response.statusCode == 400) {
         Get.snackbar(
           "Ups!",
           "Email or password is incorrect",
@@ -32,7 +31,7 @@ class LoginService {
         Get.offAllNamed('/home');
       }
     } catch (e) {
-      print(e);
+      Get.snackbar("Error", "Unable to connect to the server.");
     }
   }
 }

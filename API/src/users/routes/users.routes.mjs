@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { usersController } from '../controllers/users.controller.mjs';
-import { authMiddleware, validateAuthHeader } from "../../tasks/middlewares/validation.middlewares.mjs";
-import { validate } from "../../auth/middlewares/validation.middlewares.mjs";
+import { authMiddleware } from '../../auth/middlewares/auth.middleware.mjs';
+import { asyncHandler } from '../../shared/http-error.mjs';
 
 const router = Router();
 
@@ -33,15 +33,12 @@ const router = Router();
  *                   _id:
  *                     type: string
  *                     description: ID del usuario
- *                   name:
- *                     type: string
- *                     description: Nombre del usuario
  *                   email:
  *                     type: string
  *                     description: Email del usuario
  *       401:
  *         description: No autorizado
  */
-router.get('/users', validateAuthHeader, authMiddleware, validate, usersController.GetUsers);
+router.get('/', authMiddleware, asyncHandler(usersController.GetUsers));
 
 export default router;

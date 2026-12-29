@@ -7,17 +7,16 @@ class UsersService {
   Future<List<User>> getUsers() async {
     try {
       final response = await dio.get(
-        '/users/users',
+        '/users',
         options: Options(
-          headers: {'Authorization': localStorage.getItem('token')},
+          headers: {'Authorization': 'Bearer ${localStorage.getItem('token') ?? ''}'},
         ),
       );
-      final users = response.data as List<dynamic>;
-      return users
-          .map((user) => User(id: user['_id'], email: user['email']))
+      if (response.statusCode != 200 || response.data is! List) return [];
+      return (response.data as List)
+          .map((user) => User.fromJson(Map<String, dynamic>.from(user as Map)))
           .toList();
-    } catch (e) {
-      print(e);
+    } on DioException {
       return [];
     }
   }

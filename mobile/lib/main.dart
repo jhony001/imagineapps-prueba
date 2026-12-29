@@ -25,6 +25,10 @@ class Application extends StatelessWidget {
           },
         ),
         GetPage(
+          name: '/home',
+          page: () => localStorage.getItem('token') != null ? Home() : Login(),
+        ),
+        GetPage(
           name: '/login',
           page: () => Login(),
         ),
